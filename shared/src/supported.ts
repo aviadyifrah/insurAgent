@@ -16,7 +16,7 @@ export const SUPPORTED: SupportedGroup[] = [
     insurers: [
       { key: "harel", name: "הראל" },
       { key: "phoenix", name: "הפניקס" },
-      { key: "menora", name: "מנורה מבטחים", claim_url: "https://www.menoramivt.co.il/claims/claims-dental-lobby/claims-dental-preservative" },
+      { key: "menora", name: "מנורה מבטחים", claim_url: "https://meforms.menora.co.il/api/launch/templatelink/dental-insurance-claims" },
       { key: "migdal", name: "מגדל" },
       { key: "clal", name: "כלל" },
     ],

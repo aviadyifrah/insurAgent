@@ -29,7 +29,13 @@ export function TaskCard({ task, view, act, focused }: Props) {
   const claimId = view.claim.id;
   // A task to fill in the insurer's own form gets a button to the insurer's claim page, when we know it.
   const requirement = view.requirements.find((r) => r.id === task.requirement_id);
-  const insurerPage = requirement?.key === "insurer_form" ? insurerClaimPage(view.claim.insurer_key ?? null, view.claim.claim_type) : null;
+  // The claim's own submission link (set from its template) first; claims from before that use the shared list.
+  const insurerPage =
+    requirement?.key !== "insurer_form"
+      ? null
+      : view.claim.submission_url
+        ? { name: view.claim.insurer ?? "חברת הביטוח", url: view.claim.submission_url }
+        : insurerClaimPage(view.claim.insurer_key ?? null, view.claim.claim_type);
 
   useEffect(() => {
     if (!focused) return;
@@ -71,7 +77,7 @@ export function TaskCard({ task, view, act, focused }: Props) {
       <div className="task-actions">
         {insurerPage && (
           <a className="button" href={insurerPage.url} target="_blank" rel="noreferrer">
-            🔗 לאתר {insurerPage.name}
+            🔗 לטופס של {insurerPage.name}
           </a>
         )}
         {task.type === "upload" && (

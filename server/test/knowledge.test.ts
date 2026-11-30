@@ -21,6 +21,19 @@ test("other claim types fall back to the insurer's general list", () => {
   assert.ok(templateById("generic-health"));
 });
 
+test("Menora dental: online form guide, submission link, and only what the form asks for", () => {
+  const t = templateById("menora-dental")!;
+  assert.ok(t.form_guide?.includes("טווח שיניים לפי רבע פה"), "teeth are entered as a range per quadrant");
+  assert.match(t.submission.url ?? "", /^https:\/\/meforms\.menora\.co\.il\//);
+  const required = t.requirements.filter((r) => r.required !== false).map((r) => r.key);
+  assert.deepEqual(required.sort(), ["insurer_form", "receipt"], "the digital route needs only the receipt and the form");
+  assert.equal(t.requirements.find((r) => r.key === "xray")?.required, false, "X-rays only in the listed cases");
+});
+
+test("every submission link is https", () => {
+  for (const t of templates) if (t.submission.url) assert.match(t.submission.url, /^https:\/\//, t.id);
+});
+
 test("the landing page's supported list matches the knowledge files", () => {
   const listed = new Set(SUPPORTED.flatMap((g) => g.insurers.map((i) => `${i.key}/${g.claim_type}`)));
   const known = new Set(templates.filter((t) => t.insurer_key !== "*").map((t) => `${t.insurer_key}/${t.claim_type}`));

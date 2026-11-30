@@ -17,7 +17,10 @@ export interface ClaimTemplate {
   title: string;
   verified: boolean;
   verification_note: string;
-  submission: { email: string | null; instructions: string };
+  /** url: where the user submits online (the app shows it as a button). */
+  submission: { email: string | null; url?: string; instructions: string };
+  /** Field-by-field walkthrough of the insurer's own claim form, so the agent can prepare exactly what to type. */
+  form_guide?: string;
   requirements: RequirementTemplate[];
 }
 

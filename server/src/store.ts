@@ -56,6 +56,8 @@ export interface Claim {
   claim_type: string | null;
   amount: number | null;
   template_id: string | null;
+  /** Where the user submits online, from the template (shown as a button in the app). */
+  submission_url?: string | null;
   /** Who was treated, when it isn't the account holder. */
   patient_name?: string | null;
   patient_id_number?: string | null;

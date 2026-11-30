@@ -191,7 +191,13 @@ export function ClaimPage({ claimId, user }: { claimId: string; user: User }) {
             <p className="small warn">לא נמצאו במכשיר הזה: {missingLocal.join(", ")}. העלה אותם שוב דרך הצ'אט.</p>
           )}
           <div className="btn-row">
-            <button className="primary" onClick={downloadPackage} disabled={busy}>
+            {/* Insurers with an online form (e.g. Menora dental): that's where the claim is submitted. */}
+            {claim.submission_url && (
+              <a className="button primary" href={claim.submission_url} target="_blank" rel="noreferrer">
+                להגשה באתר {claim.insurer ?? "חברת הביטוח"}
+              </a>
+            )}
+            <button className={claim.submission_url ? "" : "primary"} onClick={downloadPackage} disabled={busy}>
               הורד PDF
             </button>
             <button onClick={markSubmitted} disabled={busy}>

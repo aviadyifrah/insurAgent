@@ -38,6 +38,7 @@ export interface Claim {
   treatment_date: string | null;
   insurer: string | null;
   insurer_key?: string | null;
+  submission_url?: string | null;
   policy_number: string | null;
   claim_type: string | null;
   amount: number | null;

@@ -151,13 +151,14 @@ const tools = [
         } satisfies Omit<Requirement, "id">),
       );
       await batch.commit();
-      await updateClaim(ctx.claim.id, { template_id: tpl.id });
+      await updateClaim(ctx.claim.id, { template_id: tpl.id, submission_url: tpl.submission.url ?? null });
       return ok({
         template: tpl.id,
         // False when this is the insurer's general list rather than one for this claim type.
         specific_to_claim_type: tpl.claim_type !== "*",
         verified: tpl.verified,
         submission: tpl.submission,
+        has_form_guide: !!tpl.form_guide,
         ...(kept.length > 0 && { kept_from_previous_list: kept.map((r) => r.title) }),
         requirements: (await requirementsOf(ctx.claim.id)).map(({ id, key, title, description, required, needs_signature }) => ({
           id,
@@ -415,9 +416,22 @@ const tools = [
       if (reqs.length === 0) return { ok: false, error: "no requirements loaded" };
       const missing = reqs.filter((r) => r.required && r.status !== "done" && r.status !== "not_needed");
       if (missing.length > 0) return { ok: false, missing: missing.map((r) => ({ id: r.id, title: r.title, status: r.status })) };
-      await updateClaim(ctx.claim.id, { status: "ready" });
       const tpl = ctx.claim.template_id ? templateById(ctx.claim.template_id) : undefined;
-      return ok({ submission: tpl?.submission ?? null });
+      await updateClaim(ctx.claim.id, { status: "ready", submission_url: tpl?.submission.url ?? null });
+      return ok({ submission: tpl?.submission ?? null, form_guide: tpl?.form_guide ?? null });
+    },
+  }),
+
+  tool({
+    name: "get_insurer_form_guide",
+    description:
+      "Get the field-by-field guide to the insurer's own claim form (pages, fields, lists of treatment types, how to enter teeth and amounts), when the knowledge base has one. Use it to prepare exactly what the user should type into the insurer's form, and to answer questions about filling it in.",
+    schema: z.object({}),
+    run: async (_input, ctx) => {
+      const tpl = ctx.claim.template_id ? templateById(ctx.claim.template_id) : undefined;
+      if (!tpl?.form_guide) return { ok: false, error: "no form guide for this insurer and claim type" };
+      if (tpl.submission.url && !ctx.claim.submission_url) await updateClaim(ctx.claim.id, { submission_url: tpl.submission.url });
+      return ok({ form_guide: tpl.form_guide, submission: tpl.submission });
     },
   }),
 ];
