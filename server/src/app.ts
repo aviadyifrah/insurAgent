@@ -14,6 +14,7 @@ import { consumeQuota } from "./quota";
 import { israeliMobile, whatsappEnabled } from "./whatsapp";
 import { addPushToken, pushVapidKey, removePushToken } from "./push";
 import { SMS_LIMITS, smsCountToday } from "./smsGuard";
+import { handleMcp } from "./mcp";
 import {
   add,
   child,
@@ -647,6 +648,8 @@ export function createApp(config: AppConfig) {
   api.route("/admin", admin);
 
   const app = new Hono();
+  // Public, read-only knowledge for AI agents; mounted before /api so it skips the sign-in checks.
+  app.all("/api/mcp", (c) => handleMcp(c.req.raw));
   app.route("/api", api);
   return app;
 }

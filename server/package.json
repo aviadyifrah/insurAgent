@@ -14,6 +14,7 @@
     "@fontsource/noto-sans-hebrew": "^5.3.0",
     "@hono/node-server": "^2.1.5",
     "@insuragent/shared": "*",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "firebase-admin": "^14.5.0",
     "firebase-functions": "^7.4.0",
     "hono": "^4.13.14",
